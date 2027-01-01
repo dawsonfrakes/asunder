@@ -1,7 +1,34 @@
 //
-// Keys, and what they ask for. Every action has one key, which the page of settings can change. That, the belt and the outfit
-// are kept on this computer, see Remembered.
+// Keys, and what they ask for. The engine knows each action by its name in CLIENT_KEYS, so players see and change them in
+// Options, under Keys. F6 and F7, for the pages, are always the same. The belt and the outfit are kept on this computer, see
+// Remembered.
 //
+
+// A name, and the key that it has at first. In the order of Action
+CLIENT_KEYS :: string.[
+    "MOVE_FORWARD",         "W",
+    "MOVE_BACK",            "S",
+    "MOVE_LEFT",            "A",
+    "MOVE_RIGHT",           "D",
+    "JUMP",                 "Space",
+    "RUN_OR_REEL_IN",       "Shift",
+    "CROUCH_OR_PAY_OUT",    "Ctrl",
+    "CLIMB_OR_LET_GO",      "Q",
+    "GO_LIMP",              "G",
+    "GRAPPLE",              "Mouse2",
+    "FIRE_OR_PLACE",        "Mouse1",
+    "USE",                  "E",
+    "RELOAD",               "R",
+    "INVENTORY",            "Tab",
+    "BELT_1",               "1",
+    "BELT_2",               "2",
+    "BELT_3",               "3",
+    "BELT_4",               "4",
+    "BELT_5",               "5",
+    "CHANGE_VIEW",          "V",
+    "GESTURES",             "Y",
+    "RETURN_AFTER_DEATH",   "Enter",
+];
 
 Action :: enum {
     FORWARD;
@@ -11,59 +38,38 @@ Action :: enum {
     JUMP;
     RUN;          // reels in on a rope, climbs at the helm
     SINK;         // crouches, pays out on a rope, sinks at the helm
+    CLIMB;        // on and off: along whatever is within reach
+    LIMP;         // lets the body fall, and gets it up again
     GRAPPLE;
     FIRE;         // a cannon, or places what is being built
     USE;
-    INVENTORY;
     RELOAD;       // the pistol
-    VIEW;
-    RESPAWN;
-    LIMP;         // lets the body fall, and gets it up again
+    INVENTORY;
     SLOT_1;       // of the belt: tools.jai
     SLOT_2;
     SLOT_3;
     SLOT_4;
     SLOT_5;
+    VIEW;
     EMOTE;        // held: the wheel of gestures
-    CLIMB;        // on and off: along whatever is within reach
+    RESPAWN;
+}
+ACTIONS :: CLIENT_KEYS.count/2;
+
+action_name :: (a: Action) -> string { return CLIENT_KEYS[cast(int)a*2]; }
+is_held     :: (a: Action) -> bool   { return key_down(action_name(a)); }
+was_pressed :: (a: Action) -> bool   { return key_pressed(action_name(a)); }
+
+// What the player has to press for it, in words
+key_of :: (a: Action) -> string {
+    name := key_for(action_name(a));
+    if name == "Mouse1"  return "Left mouse";
+    if name == "Mouse2"  return "Right mouse";
+    if name == "Mouse3"  return "Middle mouse";
+    return name;
 }
 
-Group :: enum { MOVING; TOOLS; BELT; OTHER; }
-
-Bindable :: struct {
-    action:  Action;
-    name:    string;    // as the menu and the file have it
-    default: string;    // one of KEYS_KNOWN
-    group:   Group;     // the tab of the menu it is on
-}
-
-BINDABLE :: Bindable.[
-    .{.FORWARD,     "Forward",              "W", .MOVING},
-    .{.BACK,        "Back",                 "S", .MOVING},
-    .{.LEFT,        "Left",                 "A", .MOVING},
-    .{.RIGHT,       "Right",                "D", .MOVING},
-    .{.JUMP,        "Jump",                 "Space", .MOVING},
-    .{.RUN,         "Run, reel in, climb",  "Shift", .MOVING},
-    .{.SINK,        "Crouch, pay out, sink", "Ctrl", .MOVING},
-    .{.GRAPPLE,     "Grapple",              "Mouse2", .TOOLS},
-    .{.FIRE,        "Fire, place",          "Mouse1", .TOOLS},
-    .{.USE,         "Use",                  "E", .TOOLS},
-    .{.INVENTORY,   "Inventory",            "Tab", .TOOLS},
-    .{.RELOAD,      "Reload",               "R", .TOOLS},
-    .{.VIEW,        "Change view",          "V", .OTHER},
-    .{.RESPAWN,     "Return after death",   "Enter", .OTHER},
-    .{.LIMP,        "Go limp",              "G", .MOVING},
-    .{.SLOT_1,      "Belt 1",               "1", .BELT},
-    .{.SLOT_2,      "Belt 2",               "2", .BELT},
-    .{.SLOT_3,      "Belt 3",               "3", .BELT},
-    .{.SLOT_4,      "Belt 4",               "4", .BELT},
-    .{.SLOT_5,      "Belt 5",               "5", .BELT},
-    .{.EMOTE,       "Gestures (hold)",      "Y", .OTHER},
-    .{.CLIMB,       "Climb, or let go",     "Q", .MOVING},
-];
-
-
-// What a key is called for the engine. 0 is none.
+// Keys that always do the same, on the pages and in the pack. 0 is none.
 Key :: s32;
 KEYS_KNOWN :: string.["", "Mouse1", "Mouse2", "Mouse3", "Space", "Ctrl", "Shift", "Alt", "Tab", "Enter", "Up", "Down", "Left", "Right",
     "Escape", "Backspace", "Delete", "Home", "End", "F5", "F6", "F7", "F8", "F9", "F10",
@@ -73,34 +79,10 @@ MOUSE_LEFT   :: 1;
 MOUSE_RIGHT  :: 2;
 MOUSE_MIDDLE :: 3;
 
-keys: [BINDABLE.count] Key;
-
 is_down :: (key: Key) -> bool { return key != 0 && key_down(KEYS_KNOWN[key]); }
-is_held :: (a: Action)   -> bool { return is_down(keys[a]); }
-
-key_called :: (name: string) -> Key {
-    for KEYS_KNOWN  if it == name  return xx it_index;
-    return 0;
-}
-
-key_name :: (key: Key) -> string {
-    if key == MOUSE_LEFT    return "Left mouse";
-    if key == MOUSE_RIGHT   return "Right mouse";
-    if key == MOUSE_MIDDLE  return "Middle mouse";
-    return KEYS_KNOWN[key];
-}
-
-default_keys :: () { for BINDABLE  keys[it_index] = key_called(it.default); }
-
-// Two actions that would now share a key trade theirs.
-bind_key :: (a: Action, key: Key) {
-    for * keys  if it.* == key  it.* = keys[a];
-    keys[a] = key;
-}
 
 // What this computer remembers of the player
 Remembered :: struct {
-    keys:   [BINDABLE.count] Key;
     slots:  [SLOTS] int;
     look:   u64;
     music, sounds: float;
@@ -108,19 +90,17 @@ Remembered :: struct {
 
 my_look: u64;    // sent to the server with every word
 
-load_keys :: () {
-    default_keys();
-    k := Remembered.{keys = keys, slots = slots, music = music_volume, sounds = sounds_volume};
+load_choices :: () {
+    k := Remembered.{slots = slots, music = music_volume, sounds = sounds_volume};
     if !load("player", *k)  return;
-    for k.keys  if it > 0 && it < KEYS_KNOWN.count  keys[it_index] = it;
     slots   = k.slots;
     my_look = k.look;
     music_volume  = clampf(k.music, 0, 2);
     sounds_volume = clampf(k.sounds, 0, 2);
 }
 
-save_keys :: () {
-    k := Remembered.{keys, slots, my_look, music_volume, sounds_volume};
+save_choices :: () {
+    k := Remembered.{slots, my_look, music_volume, sounds_volume};
     save("player", *k);
 }
 
@@ -140,11 +120,12 @@ read_hands :: () {
     pressed_left = false;
     if mouse.wheel > 0  wheel(true);
     if mouse.wheel < 0  wheel(false);
+    on_page := menu_open || (pack_open && splitting.how != .NONE);    // which has the keys for itself
+    at_desk := designing;
     for name, i: KEYS_KNOWN  if i && key_pressed(name) {
         key := cast(Key)i;
         if menu_open {
-            if asking >= 0             answer_key(key);
-            else if name == "Escape"   menu_back();
+            if name == "Escape"        menu_back();
             else if key == MOUSE_LEFT  pressed_left = true;
         } else if name == "Escape" {
             if designing                                       designing = false;
@@ -152,6 +133,9 @@ read_hands :: () {
             else if pack_open                                  open_pack(false);
         } else press(key);
     }
+    if at_desk { if was_pressed(.USE)  designing = false; }
+    else if !on_page  for 0..ACTIONS-1  if was_pressed(xx it)  act(xx it);
+
     if key_pressed("F7") && !designing  { if menu_open && menu_page == .ADMIN  open_menu(false); else admin_open(); }
     if key_pressed("F6") && !designing  open_menu(!menu_open);
 
@@ -395,13 +379,12 @@ make_input :: () -> Input {
     return in;
 }
 
-// A key went down. A press shorter than a tick still counts.
+// One of the keys that always do the same
 press :: (key: Key) {
     if key == MOUSE_LEFT  pressed_left = true;
     if pack_open && splitting.how != .NONE { split_key(key); return; }
     if designing {
         if KEYS_KNOWN[key] == "Z"      undo_draft();
-        if key == keys[Action.USE]  designing = false;
         return;
     }
     if pack_open && key == MOUSE_RIGHT { turn_carried(); return; }
@@ -409,9 +392,9 @@ press :: (key: Key) {
         if pack_open  turn_carried();
         else if building && moved.kind == .NONE  next_stuff(picked, 1);
     }
-    for bound, i: keys  if bound == key  act(xx i);
 }
 
+// The key of an action went down. A press shorter than a tick still counts.
 act :: (a: Action) {
     me := *client.now.players[client.id];
     if a == .INVENTORY {

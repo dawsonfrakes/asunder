@@ -6,7 +6,7 @@ A whole game as a gamemode for Graybox: islands in the sky, and ships that are b
 2. Open the zip, and drag the folder `asunder` into the folder `gamemodes` of the game. **Start New Game** in the menu has a button that opens it.
 3. Play it on the map `blank`. It makes its own islands.
 
-Tab is the pack, F6 has the settings and keys, and F7 is for whoever runs the server. Only whoever starts the game needs these files. Those who join get everything from there. With git:
+Tab is the pack, F6 has the settings, and F7 is for whoever runs the server. Every key can be changed in the menu, under **Options**, Keys, while you play. Only whoever starts the game needs these files. Those who join get everything from there. With git:
 
     git clone https://github.com/dawsonfrakes/asunder gamemodes/asunder
 

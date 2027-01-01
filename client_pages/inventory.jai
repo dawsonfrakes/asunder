@@ -451,7 +451,7 @@ chest_window :: (x: float, y: float, w: float, h: float, z: float, me: *Player) 
 
     by   := y + h - z*28;
     half := (w - z*20)*0.5;
-    shut := tprint("Close  %", key_name(keys[Action.USE]));
+    shut := tprint("Close  %", key_of(.USE));
     if press_button("Take all", gx, by, half, z*20, z, kinds > 0)  ask_to_take(TAKE_ALL);
     if press_button(shut, gx + half + z*4, by, half, z*20, z, true) { open_pack(false); let_go = true; }
 }
@@ -1314,7 +1314,7 @@ draw_plan :: (x: float, y: float, w: float, h: float, z: float, me: *Player) {
     }
     if part {
         if level  label_lines(tprint("There is one on the ship. Look at it there and hold % to upgrade it.",
-            key_name(keys[Action.USE])), x + z*6, ty + z*6, w - z*12, z*0.75, z*9, DIM);
+            key_of(.USE)), x + z*6, ty + z*6, w - z*12, z*0.75, z*9, DIM);
         here := building && cast(Part_Kind)picked == part_kind(chosen);
         if press_button(ifx level then "Aboard" else "Place", x + z*6, by, half, z*20, z, !level) {
             keep := stuff_for[part_kind(chosen)];
@@ -1401,8 +1401,7 @@ about :: (i: int) -> string {
                 return tprint("Gives back % health. Put it on the belt to have it at hand.", cast(int)STEW_HEALTH);
             case GLIDER;
                 return tprint("Wear it on your back. % in the air opens it, % dives, % pulls up.",
-                    key_name(keys[Action.JUMP]), key_name(keys[Action.FORWARD]),
-                    key_name(keys[Action.BACK]));
+                    key_of(.JUMP), key_of(.FORWARD), key_of(.BACK));
         }
         return stock_note(RECIPES[i].makes);
     }

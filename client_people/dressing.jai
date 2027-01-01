@@ -108,7 +108,7 @@ outfit_page :: () {
     label("Drag to turn", x + w + z*8, y + h - z*9, z*0.75, WHITE);
 
     now := pack_outfit(l);
-    if now != was { my_look = now; save_keys(); }
+    if now != was { my_look = now; save_choices(); }
 
     down := is_down(MOUSE_LEFT);
     if down && !dragging && pointer_x > x + w { dragging = true; drag_from = pointer_x; }

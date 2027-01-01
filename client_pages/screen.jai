@@ -96,7 +96,7 @@ death_screen :: () {
     x := screen_w*0.5;
     y := screen_h*0.4;
     label_middle(death_words(*client.now, *client.now.players[client.id]), x, y, z*3, BAD);
-    label_middle(tprint("% to return", key_name(keys[Action.RESPAWN])), x, y + z*32, z*1.5, WHITE);
+    label_middle(tprint("% to return", key_of(.RESPAWN)), x, y + z*32, z*1.5, WHITE);
 }
 
 // The dot turns red at a cannon without cannonballs.

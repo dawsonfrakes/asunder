@@ -9,7 +9,7 @@ clock_now: float64;
 client_load :: () {
     make_tables();
     music_begin();
-    load_keys();
+    load_choices();
     find_art();
     noises_open();
     build_land(*land, SEED);
@@ -43,7 +43,7 @@ client_draw :: () {
     draw_pages();
 }
 
-client_stop :: () { save_keys(); }
+client_stop :: () { save_choices(); }
 
 // It can be asked for while client_load is at work.
 client_loading :: (part: float) { loading_screen(part, "Making the islands"); }

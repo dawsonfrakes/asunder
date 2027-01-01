@@ -99,13 +99,13 @@ fill_slot :: (i: int, v: int, from := -1) {
     for * slots  if it.* == v  it.* = 0;
     slots[i] = v;
     if from >= 0 && from != i  slots[from] = was;
-    save_keys();
+    save_choices();
 }
 
 empty_slot :: (i: int) {
     if slot_tool(slots[i]) == tool_now  tool_now = 0;
     slots[i] = 0;
-    save_keys();
+    save_choices();
 }
 
 draw_slot :: (v: int, x: float, y: float, size: float, c: u32 = 0xffff_ffff) {
@@ -448,7 +448,7 @@ fill_card :: (now: *World, t: Target) -> Card {
                 case .CHEST;
                     c.title = ifx k.stuff then "Large chest" else "Chest";
                     c.stuff = -1;
-                    card_line(*c, tprint("% opens it", key_name(keys[Action.USE])));
+                    card_line(*c, tprint("% opens it", key_of(.USE)));
                     card_line(*c, ZONES[zone_of(shard_of(t.id))]);
             }
         case .ROCK;
@@ -477,9 +477,9 @@ fill_card :: (now: *World, t: Target) -> Card {
                 c.title = tprint("% %", MATERIALS[q.stuff].name, part_name(q.kind, q.design));
                 if q.kind == .ANCHOR {
                     card_line(*c, ifx q.slot == client.id then "Yours" else tprint("Of %", called(now, q.slot)));
-                    if q.slot != client.id  card_line(*c, tprint("% makes it yours", key_name(keys[Action.USE])));
+                    if q.slot != client.id  card_line(*c, tprint("% makes it yours", key_of(.USE)));
                 }
-                use := key_name(keys[Action.USE]);
+                use := key_of(.USE);
                 if q.kind == .TANK  card_line(*c, tprint("% pours fuel in", use));
                 if q.kind == .SAIL  card_line(*c, tprint("% % it", use, ifx q.slot then "furls" else "sets"));
                 if levels_of(q.kind) > 1 {
@@ -513,7 +513,7 @@ fill_card :: (now: *World, t: Target) -> Card {
             c.title = "Bag";
             for b.stock  if it > 0
                 card_line(*c, tprint("% %", it, stock_name(it_index)));
-            card_line(*c, tprint("% takes it", key_name(keys[Action.USE])));
+            card_line(*c, tprint("% takes it", key_of(.USE)));
         case .CREATURE;
             b    := *now.creatures[t.id];
             rule := CREATURE_RULES[creature_kind(t.id)];
@@ -619,7 +619,7 @@ belt :: (me: *Player, dt: float) {
         c := ifx on then cast(u32)0xffff_ffff else ifx n != 0 then cast(u32)0xb0ff_ffff else 0x50ff_ffff;
         draw_slot(v, sx + z, y + z, SLOT*z - z*2, c);
         if on  frame_rect(sx, y, SLOT*z, SLOT*z, max(floor(z*0.5), 1.0), WARM);
-        key := key_name(keys[cast(int)Action.SLOT_1 + i]);
+        key := key_of(xx (cast(int)Action.SLOT_1 + i));
         if key.count <= 2  label(key, sx + z*1.5, y + z*1.5, z*0.6, ifx on then WARM else DIM);
         if n >= 0 {
             count := tprint("%", n);
