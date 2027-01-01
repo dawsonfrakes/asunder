@@ -1,0 +1,5 @@
+kind gamemode
+name Asunder
+about Islands in the sky, and ships that are built and flown between them
+license MIT
+version 1
